@@ -63,7 +63,7 @@ The agent's reasoning is Atlassian Intelligence via Rovo.
 - `app.rovo` metadata included (required from 5 Jan 2027 for rovo:mcp
   apps): tag `shpscope`, description, keywords.
 
-## Verification status (5 Dec 2026, this VM)
+## Verification status (5 Dec 2026, this VM) — BUILD COMPLETE, NOT YET DEPLOYED
 - Official Devpost page + rules re-read live: prizes, deadline, categories,
   judging criteria, Indonesia eligibility (NOT in the excluded list:
   Brazil, Quebec, Russia, Belarus, Crimea, Cuba, Iran, North Korea, Syria,
@@ -72,10 +72,15 @@ The agent's reasoning is Atlassian Intelligence via Rovo.
   this VM: the CLI chowns its config file (EPERM in this user namespace)
   and `forge lint` requires login. Workarounds found: XDG_CONFIG_HOME to a
   tmpfs dir fixes chown; `forge settings set usage-analytics false`
-  fixes the analytics prompt. Offline validation instead:
-  `node scripts/validate.mjs` (manifest structure, handler/export match,
-  resource keys, scope names, name-length limits) + `node --check` on all
-  JS + unit tests for src/readiness.js.
+  fixes the analytics prompt.
+- Checks run GREEN 5 Dec ~22:50 WIB: `npm test` 5/5 pass (readiness
+  scoring), `npm run lint` (offline validator) OK, `node --check` on all
+  8 source files OK. @forge/api 8.4.0 `requestTeamworkGraph` signature,
+  @forge/react components (Text/SectionMessage/Spinner/Stack/Box/Lozenge),
+  ForgeReconciler, @forge/resolver, @forge/bridge `invoke`, @forge/api
+  `route` — all verified present in the installed packages.
+- Repo pushed: https://github.com/Tenguu0/codegeist-2026-shipscope @
+  commit 57227d383abb1f4f4aae6a3657e169cded72784e (branch main, clean).
 - NOT YET DONE (needs parent / browser / Zulfan):
   1. Atlassian account + developer site with Rovo (Rovo is paid-only;
      Standard/Premium trial includes it; org admin needed to install an
