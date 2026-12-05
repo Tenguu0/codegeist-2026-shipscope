@@ -2,7 +2,8 @@ modules:
   rovo:agent:
     - key: shipscope-agent
       name: "ShipScope Readiness Agent"
-      description: Answers "are we ready to ship?" from Jira and Teamwork Graph — version readiness, issue context, team workload.
+      description: Answers "are we ready to ship?" from Jira and Teamwork Graph —
+        version readiness, issue context, team workload.
       icon: resource:agent-icon;icons/ship.svg
       prompt: resource:agent-prompt;prompt.md
       conversationStarters:
@@ -28,8 +29,10 @@ modules:
   rovo:skill:
     - key: ship-readiness-analyst
       name: Ship Readiness Analyst
-      description: Analyses release readiness and team workload from Jira and Teamwork Graph.
-      path: resource:agent-skills;ship-readiness-analyst
+      description: Analyses release readiness and team workload from Jira and Teamwork
+        Graph.
+      source:
+        dir: agent/skills/ship-readiness-analyst
       dependencies:
         tools:
           - version-readiness
@@ -41,11 +44,7 @@ modules:
       name: Check version readiness
       function: versionReadiness
       actionVerb: GET
-      description: |
-        Scores how ready a Jira version is to ship (0-100) from live issues:
-        done share, open blockers, unassigned, overdue and stale work.
-        Use it for "are we ready to ship", "release readiness" or "can we ship version X".
-        Give projectKey (for example PROJ); versionName is optional and defaults to the latest unreleased version.
+      description: "Scores how ready a Jira version is to ship (0-100) from live issues: done share, open blockers, unassigned, overdue, stale work. Use for \"are we ready to ship\". Give projectKey; versionName defaults to the latest unreleased version."
       inputs:
         projectKey:
           title: Project key
@@ -56,7 +55,8 @@ modules:
           title: Version name
           type: string
           required: false
-          description: "The version name, for example 2.4. Leave empty for the latest unreleased version."
+          description: "The version name, for example 2.4. Leave empty for the latest
+            unreleased version."
     - key: issue-context
       name: Issue context
       function: issueContext
@@ -71,7 +71,8 @@ modules:
           title: Work item key
           type: string
           required: false
-          description: "The Jira work item key, for example PROJ-123. Leave empty to use the work item open on screen."
+          description: "The Jira work item key, for example PROJ-123. Leave empty to use
+            the work item open on screen."
     - key: team-workload
       name: Team workload
       function: teamWorkload
@@ -86,7 +87,8 @@ modules:
           title: Team name
           type: string
           required: false
-          description: "The team's name, or part of it. Leave empty for the team of the user who is asking."
+          description: "The team's name, or part of it. Leave empty for the team of the
+            user who is asking."
     - key: person-work
       name: Person work
       function: personWork
@@ -100,10 +102,12 @@ modules:
           title: Person
           type: string
           required: false
-          description: "A person's name or email. Leave empty to mean the user who is asking."
+          description: "A person's name or email. Leave empty to mean the user who is
+            asking."
   jira:issuePanel:
     - key: shipscope-context-panel
       resource: panel
+      icon: resource:agent-icon;icons/ship.svg
       resolver:
         function: panel-resolver
       render: native
@@ -148,5 +152,4 @@ app:
       - release-readiness
       - jira-context
       - ship-check
-  # TODO: replace with the real app id after `forge register` (needs login).
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/bd705602-1635-4cb6-b5b9-4c247b73e08d
