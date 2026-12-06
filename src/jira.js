@@ -1,14 +1,22 @@
 // Jira REST helpers (as the user, so results respect their permissions).
+//
+// CAUTION — @forge/api `route` tag (node_modules/@forge/api/out/safeUrl.js):
+// an interpolated value in path mode that contains `/`, `\`, `?`, `#` or
+// `..` throws "Disallowing path manipulation attempt". The whole path must
+// NEVER be passed as one interpolation (route`${path}`) — that was the bug
+// that made the issue panel fail on 5 Dec 2026. Build each route with the
+// literal path in the template, interpolate only single segments, and pass
+// query strings via URLSearchParams.
 import api, { route } from "@forge/api";
 
-async function jiraGet(path) {
-  const res = await api.asUser().requestJira(route`${path}`);
+async function jiraGet(routeObj) {
+  const res = await api.asUser().requestJira(routeObj);
   if (!res.ok) return { ok: false, status: res.status, data: null };
   return { ok: true, status: res.status, data: await res.json().catch(() => null) };
 }
 
-async function jiraPost(path, body) {
-  const res = await api.asUser().requestJira(route`${path}`, {
+async function jiraPost(routeObj, body) {
+  const res = await api.asUser().requestJira(routeObj, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -19,7 +27,7 @@ async function jiraPost(path, body) {
 
 // Resolve a version by name, or the latest unreleased version when no name given.
 export async function resolveVersion(projectKey, versionName) {
-  const r = await jiraGet(`/rest/api/3/project/${encodeURIComponent(projectKey)}/versions`);
+  const r = await jiraGet(route`/rest/api/3/project/${projectKey}/versions`);
   if (!r.ok) return { error: `Could not list versions for ${projectKey} (${r.status}).` };
   const versions = Array.isArray(r.data) ? r.data : [];
   if (versions.length === 0) return { error: `Project ${projectKey} has no versions.` };
@@ -45,7 +53,7 @@ export async function fetchVersionIssues(projectKey, version) {
   let startAt = 0;
   const pageSize = 100;
   for (let page = 0; page < 10; page++) {
-    const r = await jiraPost("/rest/api/3/search/jql", {
+    const r = await jiraPost(route`/rest/api/3/search/jql`, {
       jql,
       fields: ISSUE_FIELDS,
       startAt,
@@ -86,14 +94,14 @@ export function normaliseIssue(raw) {
 }
 
 export async function fetchIssue(key) {
-  const r = await jiraGet(`/rest/api/3/issue/${encodeURIComponent(key)}?fields=${ISSUE_FIELDS.join(",")}`);
+  const r = await jiraGet(route`/rest/api/3/issue/${key}?${new URLSearchParams({ fields: ISSUE_FIELDS.join(",") })}`);
   if (r.status === 404) return { error: `${key} does not exist or you cannot see it.` };
   if (!r.ok) return { error: `Could not read ${key} (${r.status}).` };
   return { issue: normaliseIssue(r.data), raw: r.data };
 }
 
 export async function findPerson(text) {
-  const r = await jiraGet(`/rest/api/3/user/search?query=${encodeURIComponent(text)}&maxResults=5`);
+  const r = await jiraGet(route`/rest/api/3/user/search?${new URLSearchParams({ query: text, maxResults: "5" })}`);
   if (!r.ok) return { error: `User search failed (${r.status})` };
   const users = (Array.isArray(r.data) ? r.data : []).filter((u) => u.accountType === "atlassian" && u.active);
   if (users.length === 0) return { error: `No active person matches "${text}"` };
@@ -104,6 +112,6 @@ export async function findPerson(text) {
 }
 
 export async function personName(accountId) {
-  const r = await jiraGet(`/rest/api/3/user?accountId=${encodeURIComponent(accountId)}`);
+  const r = await jiraGet(route`/rest/api/3/user?${new URLSearchParams({ accountId })}`);
   return r.ok ? r.data.displayName : accountId;
 }
